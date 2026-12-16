@@ -72,6 +72,8 @@ contains
     use field_indices_mod,             only: igh_t, igh_p
     use mr_indices_mod,                only: imr_v, imr_cl, imr_ci, imr_s
     use constants_mod,                 only: i_def, l_def, str_long
+    ! Flang: allocatable dummy in ukca_diags_interface_mod has len ukca_maxlen_diagname
+    use ukca_api_mod,                  only: ukca_maxlen_diagname
     use sci_geometric_constants_mod,   only: get_latitude_fv,                  &
                                              get_longitude_fv,                 &
                                              get_height_fv, get_da_msl_proj,   &
@@ -466,7 +468,7 @@ contains
     type(field_type) :: diagnostics_fullht_real
     integer(i_def)   :: n_req_ukca_diags_3d
     integer(i_def), allocatable :: idiags_status_3d(:)
-    character(str_long), allocatable :: ukca_req_diagnames_fullht(:)
+    character(ukca_maxlen_diagname), allocatable :: ukca_req_diagnames_fullht(:)
 
     ! Time variables
     ! Note: Time at previous step is not required by UKCA on the first time
