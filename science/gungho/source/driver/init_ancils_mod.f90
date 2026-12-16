@@ -30,6 +30,7 @@ module init_ancils_mod
   use jules_physics_init_mod,         only : snow_lev_tile
   use jules_surface_types_mod,        only : npft
   use dust_parameters_mod,            only : ndiv
+  use ideal_surface_config_mod,       only : land_from_ancil
   use section_choice_config_mod,      only : orographic_drag,              &
                                              orographic_drag_none
   use initialization_config_mod,      only : ancil_option,          &
@@ -995,6 +996,14 @@ contains
                               mesh, twod_mesh, twod=.true.)
       call setup_ancil_field("silhouette_area_orog", depository, ancil_fields, &
                               mesh, twod_mesh, twod=.true.)
+    end if
+    ! Land-sea mask and land tile fractions for idealised continents
+    if ( ancil_option == ancil_option_idealised .and. land_from_ancil ) then
+      call setup_ancil_field("land_area_fraction", depository, ancil_fields, &
+                              mesh, twod_mesh, twod=.true.)
+      call setup_ancil_field("land_tile_fraction", depository, ancil_fields, &
+                              mesh, twod_mesh, twod=.true.,          &
+                              ndata=n_land_tile)
     end if
     if ( ancil_option == ancil_option_idealised .and. &
          ( topography == topography_slope .or.        &

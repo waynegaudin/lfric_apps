@@ -13,7 +13,7 @@ module process_inputs_alg_mod
   use mesh_mod,             only: mesh_type
   use mesh_collection_mod,  only: mesh_collection
   use integer_field_mod,    only: integer_field_type
-  use constants_mod,        only: i_def
+  use constants_mod,        only: i_def, r_def
 
   use initialization_config_mod,  only: sst_source, sst_source_start_dump, &
                                         init_option, init_option_fd_start_dump, &
@@ -50,7 +50,7 @@ module process_inputs_alg_mod
   implicit none
 
   private
-  public :: process_inputs_alg, set_topography_alg
+  public :: process_inputs_alg, set_topography_alg, set_ideal_land_alg
 
 contains
 
@@ -358,5 +358,44 @@ contains
       n_horizon_angle, n_horizon_layer))
 
   end subroutine set_topography_alg
+
+  !> @brief Set surface tile fractions for an idealised run from land-sea mask
+  !>        and land tile fraction ancils; the rest of each cell is open sea.
+  !> @param[in] config         Configuration object
+  !> @param[in] ancil_fields   (in)     Ancil fields read in
+  !> @param[in] surface_fields (in,out) Surface field collection to update
+  subroutine set_ideal_land_alg(config, ancil_fields, surface_fields)
+
+    implicit none
+
+    type( config_type ),           intent(in) :: config
+    type( field_collection_type ), intent(in) :: ancil_fields
+    type( field_collection_type ), intent(in) :: surface_fields
+
+    type( field_type ), pointer :: land_area_fraction => null()
+    type( field_type ), pointer :: land_tile_fraction => null()
+    type( field_type ), pointer :: tile_fraction      => null()
+    type( field_type ), pointer :: sea_ice_thickness  => null()
+    type( field_type ), pointer :: latitude           => null()
+    type( mesh_type ),  pointer :: twod_mesh          => null()
+    type( field_type )          :: no_sea_ice
+
+    call ancil_fields%get_field('land_area_fraction', land_area_fraction)
+    call ancil_fields%get_field('land_tile_fraction', land_tile_fraction)
+    call surface_fields%get_field('tile_fraction', tile_fraction)
+    call surface_fields%get_field('sea_ice_thickness', sea_ice_thickness)
+    twod_mesh => sea_ice_thickness%get_mesh()
+    latitude  => get_latitude_fv(config, twod_mesh, W3)
+    call sea_ice_thickness%copy_field_properties(no_sea_ice)
+
+    call invoke(process_land_kernel_type( land_area_fraction,           &
+                                          land_tile_fraction,           &
+                                          tile_fraction),               &
+                setval_c(no_sea_ice, 0.0_r_def),                        &
+                process_ssi_kernel_type( no_sea_ice, sea_ice_thickness, &
+                                         tile_fraction, latitude,       &
+                                         amip_ice_thick, l_couple_sea_ice) )
+
+  end subroutine set_ideal_land_alg
 
 end module process_inputs_alg_mod

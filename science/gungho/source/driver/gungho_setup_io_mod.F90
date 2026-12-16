@@ -158,6 +158,7 @@ module gungho_setup_io_mod
                                        surf_temp_forcing_int_flux
   use jules_radiation_config_mod, only: l_sea_alb_var_chl, l_albedo_obs
   use radiation_config_mod,       only: topography, topography_flat
+  use ideal_surface_config_mod,   only: land_from_ancil
   use aerosol_config_mod,        only: glomap_mode,               &
                                        glomap_mode_climatology,   &
                                        glomap_mode_dust_and_clim, &
@@ -753,6 +754,20 @@ module gungho_setup_io_mod
                                trim(orography_subgrid_ancil_path)
       call files_list%insert_item( lfric_xios_file_type( ancil_fname, &
                                                          xios_id="orography_subgrid_ancil", &
+                                                         io_mode=FILE_MODE_READ ) )
+    end if
+
+    ! Land-sea mask and land tile fractions for idealised continents
+    if ( ancil_option == ancil_option_idealised .and. land_from_ancil ) then
+      write(ancil_fname,'(A)') trim(ancil_directory)//'/'// &
+                               trim(land_area_ancil_path)
+      call files_list%insert_item( lfric_xios_file_type( ancil_fname, &
+                                                         xios_id="land_area_ancil", &
+                                                         io_mode=FILE_MODE_READ ) )
+      write(ancil_fname,'(A)') trim(ancil_directory)//'/'// &
+                               trim(surface_frac_ancil_path)
+      call files_list%insert_item( lfric_xios_file_type( ancil_fname, &
+                                                         xios_id="surface_frac_ancil", &
                                                          io_mode=FILE_MODE_READ ) )
     end if
 

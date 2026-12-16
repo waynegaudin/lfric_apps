@@ -113,10 +113,13 @@ module gungho_init_fields_mod
   use init_ancils_mod,                    only : create_fd_ancils, &
                                                  create_fd_ancils_idealised
   use process_inputs_alg_mod,             only : process_inputs_alg, &
-                                                 set_topography_alg
+                                                 set_topography_alg, &
+                                                 set_ideal_land_alg
+  use ideal_surface_config_mod,           only : land_from_ancil
   use process_urban_alg_mod,              only : process_urban_alg
   use radiation_config_mod,               only : topography, topography_flat
-  use section_choice_config_mod,          only : radiation, radiation_socrates
+  use section_choice_config_mod,          only : radiation, radiation_socrates, &
+                                                 surface, surface_jules
   use update_tstar_alg_mod,               only : update_tstar_alg
   use lfric_xios_time_axis_mod,           only : regridder
   use intermesh_mappings_alg_mod,         only : map_scalar_intermesh
@@ -1078,6 +1081,10 @@ subroutine create_model_data( modeldb,           &
             if ( radiation == radiation_socrates .and. &
                  topography /= topography_flat ) then
               call set_topography_alg( ancil_fields, radiation_fields )
+            end if
+            if ( surface == surface_jules .and. land_from_ancil ) then
+              call set_ideal_land_alg( modeldb%config, ancil_fields, &
+                                       surface_fields )
             end if
           end if
 #endif
