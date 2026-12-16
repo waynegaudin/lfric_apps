@@ -10,7 +10,7 @@
 !>
 module gungho_setup_io_mod
 
-  use constants_mod,             only: r_def, i_def, str_def, &
+  use constants_mod,             only: r_def, i_def, str_def, cmdi, &
                                        str_max_filename, r_second
   use driver_modeldb_mod,        only: modeldb_type
   use file_mod,                  only: FILE_MODE_READ, &
@@ -138,6 +138,8 @@ module gungho_setup_io_mod
                                        orog_init_option_ancil,    &
                                        orog_init_option_start_dump
   use section_choice_config_mod, only: iau,                       &
+                                       orographic_drag,           &
+                                       orographic_drag_none,      &
                                        iau_sst,                   &
                                        iau_surf
   use time_config_mod,           only: timestep_start,            &
@@ -741,8 +743,21 @@ module gungho_setup_io_mod
            xios_id="easy_extinction_lw_ancil", io_mode=FILE_MODE_READ ) )
    endif
 
-    ! Radiatively active gases
-    if ( ancil_option == ancil_option_idealised ) then
+    ! Sub-grid orography for orographic drag in idealised runs
+    if ( ancil_option == ancil_option_idealised .and. &
+         orographic_drag /= orographic_drag_none ) then
+      write(ancil_fname,'(A)') trim(ancil_directory)//'/'// &
+                               trim(orography_subgrid_ancil_path)
+      call files_list%insert_item( lfric_xios_file_type( ancil_fname, &
+                                                         xios_id="orography_subgrid_ancil", &
+                                                         io_mode=FILE_MODE_READ ) )
+    end if
+
+    ! Radiatively active gases (only if a gas file is given: idealised runs
+    ! may use the ancil option just for other files, e.g. sub-grid orography)
+    if ( ancil_option == ancil_option_idealised .and.      &
+         gas_mmr_ancil_path /= cmdi .and.                  &
+         len_trim(gas_mmr_ancil_path) > 0 ) then
       write(ancil_fname,'(A)') trim(ancil_directory)//'/'// &
                                trim(gas_mmr_ancil_path)
       call files_list%insert_item( lfric_xios_file_type( ancil_fname, &
