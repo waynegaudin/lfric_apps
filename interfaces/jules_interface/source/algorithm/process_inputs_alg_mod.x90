@@ -50,7 +50,7 @@ module process_inputs_alg_mod
   implicit none
 
   private
-  public :: process_inputs_alg
+  public :: process_inputs_alg, set_topography_alg
 
 contains
 
@@ -126,19 +126,11 @@ contains
     type( field_type ), pointer :: snow_depth_in        => null()
     type( field_type ), pointer :: snow_under_canopy_in => null()
     type( field_type ), pointer :: snowpack_density_in  => null()
-    type( field_type ), pointer :: grad_x_orog    => null()
-    type( field_type ), pointer :: grad_y_orog    => null()
-    type( field_type ), pointer :: slope_angle    => null()
-    type( field_type ), pointer :: slope_aspect   => null()
-    type( field_type ), pointer :: skyview        => null()
-    type( field_type ), pointer :: horizon_angle  => null()
-    type( field_type ), pointer :: horizon_aspect => null()
 
     type( mesh_type ),  pointer :: mesh
     type( mesh_type ),  pointer :: twod_mesh
     type( field_type ), pointer :: latitude
 
-    integer( i_def ) :: n_horizon_angle, n_horizon_layer
 
     if (checkpoint_read) then
       ! This algorithm should only be called on a new run
@@ -320,29 +312,51 @@ contains
     if (radiation == radiation_socrates .and. &
         topography /= topography_flat .and. &
         init_option == init_option_fd_start_dump) then
-
-      call ancil_fields%get_field('grad_x_orog', grad_x_orog)
-      call ancil_fields%get_field('grad_y_orog', grad_y_orog)
-      call radiation_fields%get_field('slope_angle', slope_angle)
-      call radiation_fields%get_field('slope_aspect', slope_aspect)
-      call radiation_fields%get_field('skyview', skyview)
-      call radiation_fields%get_field('horizon_angle', horizon_angle)
-      call radiation_fields%get_field('horizon_aspect', horizon_aspect)
-
-      if (topography == topography_horizon) then
-        n_horizon_angle = n_horiz_ang
-        n_horizon_layer = n_horiz_layer
-      else
-        n_horizon_angle = 0
-        n_horizon_layer = 0
-      end if
-
-      call invoke(set_topography_kernel_type(grad_x_orog, grad_y_orog, &
-        slope_angle, slope_aspect, skyview, horizon_angle, horizon_aspect, &
-        n_horizon_angle, n_horizon_layer))
-
+      call set_topography_alg(ancil_fields, radiation_fields)
     end if
 
   end subroutine process_inputs_alg
+
+  !> @brief Set radiative topography fields (slope, aspect, sky-view factor and
+  !>        horizon angles) from the orography gradient/horizon ancils.
+  !> @param[in] ancil_fields     (in)     Ancil fields read in
+  !> @param[in] radiation_fields (in,out) Radiation field collection to update
+  subroutine set_topography_alg(ancil_fields, radiation_fields)
+
+    implicit none
+
+    type( field_collection_type ), intent(in) :: ancil_fields
+    type( field_collection_type ), intent(in) :: radiation_fields
+
+    type( field_type ), pointer :: grad_x_orog    => null()
+    type( field_type ), pointer :: grad_y_orog    => null()
+    type( field_type ), pointer :: slope_angle    => null()
+    type( field_type ), pointer :: slope_aspect   => null()
+    type( field_type ), pointer :: skyview        => null()
+    type( field_type ), pointer :: horizon_angle  => null()
+    type( field_type ), pointer :: horizon_aspect => null()
+    integer( i_def ) :: n_horizon_angle, n_horizon_layer
+
+    call ancil_fields%get_field('grad_x_orog', grad_x_orog)
+    call ancil_fields%get_field('grad_y_orog', grad_y_orog)
+    call radiation_fields%get_field('slope_angle', slope_angle)
+    call radiation_fields%get_field('slope_aspect', slope_aspect)
+    call radiation_fields%get_field('skyview', skyview)
+    call radiation_fields%get_field('horizon_angle', horizon_angle)
+    call radiation_fields%get_field('horizon_aspect', horizon_aspect)
+
+    if (topography == topography_horizon) then
+      n_horizon_angle = n_horiz_ang
+      n_horizon_layer = n_horiz_layer
+    else
+      n_horizon_angle = 0
+      n_horizon_layer = 0
+    end if
+
+    call invoke(set_topography_kernel_type(grad_x_orog, grad_y_orog, &
+      slope_angle, slope_aspect, skyview, horizon_angle, horizon_aspect, &
+      n_horizon_angle, n_horizon_layer))
+
+  end subroutine set_topography_alg
 
 end module process_inputs_alg_mod

@@ -976,10 +976,11 @@ contains
       endif
     endif
 
-    ! Sub-grid orography for the orographic drag scheme in idealised runs
+    ! Sub-grid orography for the orographic drag scheme, and orographic
+    ! gradients/horizon angles for radiative topography, in idealised runs
     ! (otherwise only read from a UM start dump); read from
     ! orography_subgrid_ancil_path, overwriting the constant defaults set in
-    ! init_orography_fields_alg.
+    ! init_orography_fields_alg / init_radiation_fields_alg.
     if ( ancil_option == ancil_option_idealised .and. &
          orographic_drag /= orographic_drag_none ) then
       call setup_ancil_field("sd_orog", depository, ancil_fields, mesh, &
@@ -994,6 +995,23 @@ contains
                               mesh, twod_mesh, twod=.true.)
       call setup_ancil_field("silhouette_area_orog", depository, ancil_fields, &
                               mesh, twod_mesh, twod=.true.)
+    end if
+    if ( ancil_option == ancil_option_idealised .and. &
+         ( topography == topography_slope .or.        &
+           topography == topography_horizon ) ) then
+      call setup_ancil_field("grad_x_orog", depository, ancil_fields, &
+                              mesh, twod_mesh, twod=.true.)
+      call setup_ancil_field("grad_y_orog", depository, ancil_fields, &
+                              mesh, twod_mesh, twod=.true.)
+    end if
+    if ( ancil_option == ancil_option_idealised .and. &
+         topography == topography_horizon ) then
+      call setup_ancil_field("horizon_angle", depository, ancil_fields, &
+                              mesh, twod_mesh, twod=.true., &
+                              ndata=n_horiz_ang*n_horiz_layer)
+      call setup_ancil_field("horizon_aspect", depository, ancil_fields, &
+                              mesh, twod_mesh, twod=.true., &
+                              ndata=n_horiz_ang)
     end if
 
     ! Now the field collection is set up, the fields will be initialised in

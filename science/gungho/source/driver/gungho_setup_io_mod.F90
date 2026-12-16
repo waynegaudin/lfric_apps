@@ -157,6 +157,7 @@ module gungho_setup_io_mod
                                        surf_temp_forcing, &
                                        surf_temp_forcing_int_flux
   use jules_radiation_config_mod, only: l_sea_alb_var_chl, l_albedo_obs
+  use radiation_config_mod,       only: topography, topography_flat
   use aerosol_config_mod,        only: glomap_mode,               &
                                        glomap_mode_climatology,   &
                                        glomap_mode_dust_and_clim, &
@@ -743,9 +744,11 @@ module gungho_setup_io_mod
            xios_id="easy_extinction_lw_ancil", io_mode=FILE_MODE_READ ) )
    endif
 
-    ! Sub-grid orography for orographic drag in idealised runs
-    if ( ancil_option == ancil_option_idealised .and. &
-         orographic_drag /= orographic_drag_none ) then
+    ! Sub-grid orography for orographic drag, and orographic gradients/horizon
+    ! angles for radiative topography, in idealised runs
+    if ( ancil_option == ancil_option_idealised .and.       &
+         ( orographic_drag /= orographic_drag_none .or.     &
+           topography /= topography_flat ) ) then
       write(ancil_fname,'(A)') trim(ancil_directory)//'/'// &
                                trim(orography_subgrid_ancil_path)
       call files_list%insert_item( lfric_xios_file_type( ancil_fname, &
