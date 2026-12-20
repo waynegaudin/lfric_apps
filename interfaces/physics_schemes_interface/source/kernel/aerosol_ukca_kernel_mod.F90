@@ -3516,6 +3516,8 @@ subroutine aerosol_ukca_code( nlayers,                                         &
 
   m_fields = size(env_names_flatpft_real)
   allocate(environ_flatpft_real( seg_len, 1, npft, m_fields ))
+  ! Segments with no land points do not set these fields below
+  environ_flatpft_real(:,:,:,:) = 0.0_r_um
 
   do m = 1, m_fields
     select case(env_names_flatpft_real(m))
