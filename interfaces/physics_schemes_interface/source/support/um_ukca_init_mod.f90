@@ -1020,7 +1020,7 @@ contains
            l_ukca_chem_aero=l_ukca_chem_aero,                                  &
            l_ukca_mode=l_ukca_mode,                                            &
            l_fix_tropopause_level=.true.,                                      &
-           fixed_tropopause_level=trop_level_for_diags,                        &
+           fixed_tropopause_level=min(trop_level_for_diags, model_levels),     &
            l_ukca_persist_off=.true.,                                          &
            l_ukca_ageair=l_ukca_ageair,                                        &
            ! Chemistry configuration options
