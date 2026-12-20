@@ -10,6 +10,7 @@ module blpert_main_alg_mod
 
   use clock_mod,            only: clock_type
   use config_mod,           only: config_type
+  use portable_random_mod, only: portable_random_number
   use constants_mod,        only: i_def, r_def, l_def
   use field_collection_mod, only: field_collection_type
   use field_mod,            only: field_type, field_proxy_type
@@ -234,7 +235,7 @@ contains
     ncells_global = local_mesh % get_ncells_global_mesh()
     ncells_local = coarse_mesh % get_last_edge_cell()
     allocate( rand_numb_global(ncells_global) )
-    call random_number( rand_numb_global )
+    call portable_random_number( rand_numb_global )
 
     ! distribute to local coarse mesh
     rand_numb_proxy = rand_numb_coarse%get_proxy()

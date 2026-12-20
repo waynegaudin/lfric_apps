@@ -9,6 +9,7 @@
 module stph_fp_main_alg_mod
 
   use config_mod,           only: config_type
+  use portable_random_mod, only: portable_random_number
   use constants_mod,        only: r_def, i_def, str_def, pi
   use extrusion_mod,        only: TWOD
   use field_mod,            only: field_type
@@ -136,8 +137,8 @@ contains
   !!  1)  Apply the First Auto-regressive process (1AR) !!
   !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
   ! Get new set of random numbers
-  call random_number(random_numbers_cos)
-  call random_number(random_numbers_sin)
+  call portable_random_number(random_numbers_cos)
+  call portable_random_number(random_numbers_sin)
 
   ! 1st Auto-regressive process to update spectral coefficients
   ! Substract 1/2 to the random numbers to have a mean of 0.0

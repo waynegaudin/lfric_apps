@@ -8,6 +8,7 @@
 
 module multidata_field_dimensions_mod
 
+  use portable_random_mod, only: portable_random_seed
   use constants_mod,             only: i_def, l_def
   use io_config_mod,             only: use_xios_io
   use lfric_xios_diag_mod,       only: set_axis_dimension, &
@@ -270,7 +271,7 @@ end subroutine sync_multidata_field_dimensions
            end if
 
       case('random_seed_size')
-           call random_seed(size=dim)
+           call portable_random_seed(size=dim)
       case('stph_spectral_dimensions')
            dim = stph_spectral_dim
       case ('photol_species')

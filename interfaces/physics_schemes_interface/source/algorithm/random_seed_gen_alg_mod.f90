@@ -7,6 +7,7 @@
 
 module random_seed_gen_alg_mod
 
+  use portable_random_mod, only: portable_random_number, portable_random_seed
   use constants_mod,       only: r_def, i_def, str_def
 
   implicit none
@@ -57,7 +58,7 @@ module random_seed_gen_alg_mod
     minute = int(datetime%minute, i_def)
     milli_ensemble_number = ensemble_number + 100
 
-    ! Fetch random seed array size from intrinsic and allocate arrays.
+    ! Fetch random seed array size and allocate arrays.
     random_seed_size = size(iranseed)
     if(.not. allocated(prevseed)) allocate(prevseed(random_seed_size))
     if(.not. allocated(rnum)) allocate(rnum(random_seed_size))
@@ -81,8 +82,8 @@ module random_seed_gen_alg_mod
     iarg = max(iarg, 256)
     prevseed = iarg
     ! Generate initial random number set to use.
-    call random_seed(put = prevseed(1:random_seed_size))
-    call random_number(rnum)
+    call portable_random_seed(put = prevseed(1:random_seed_size))
+    call portable_random_number(rnum)
 
     ! Range of seed from 0 to 2**31 (32-bit Int).
     iranseed = int(iarg*rnum)
