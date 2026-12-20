@@ -79,9 +79,14 @@ contains
     real(kind = r_def),    intent(in), dimension(undf) :: latitude
     real(kind = r_def),    intent(in), dimension(undf) :: longitude
 
+    ! Cell centres can lie exactly on a multiple of 1/seeds_per_degree. Without
+    ! the nudge, rounding in the last bit then decides the result of int(), and
+    ! with it the random cloud samples of the whole column.
+    real(kind = r_def), parameter :: nudge = 1.0e-6_r_def
+
     rand_seed(map(1)) &
-      = int((latitude(map(1)) * radians_to_degrees + 90.0_r_def) * seeds_per_degree, i_def) &
-      + int(longitude(map(1)) * radians_to_degrees * seeds_per_degree, i_def) * 180_i_def * seeds_per_degree &
+      = int((latitude(map(1)) * radians_to_degrees + 90.0_r_def) * seeds_per_degree + nudge, i_def) &
+      + int(longitude(map(1)) * radians_to_degrees * seeds_per_degree + nudge, i_def) * 180_i_def * seeds_per_degree &
       + ((abs(year - 2000_i_def) * 366_i_def) + day_of_year) * 86400_i_def + second_of_day
 
   end subroutine rand_seed_code
