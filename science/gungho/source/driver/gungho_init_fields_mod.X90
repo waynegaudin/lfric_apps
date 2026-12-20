@@ -28,6 +28,7 @@ module gungho_init_fields_mod
   use driver_modeldb_mod,                 only : modeldb_type
   use gungho_time_axes_mod,               only : gungho_time_axes_type, &
                                                  get_time_axes_from_collection
+  use portable_random_mod, only: portable_random_seed
   use constants_mod,                      only : i_def, l_def, r_def, str_def, &
                                                  r_second
   use log_mod,                            only : log_event,       &
@@ -1122,7 +1123,7 @@ subroutine create_model_data( modeldb,           &
       end if
 
       if ( stochastic_physics == stochastic_physics_um ) then
-        call random_seed(size = random_seed_size)
+        call portable_random_seed(size = random_seed_size)
         allocate(ranseed(random_seed_size))
         ranseed = 0
 
@@ -1139,7 +1140,7 @@ subroutine create_model_data( modeldb,           &
 
           ! Initialise RP scheme (stochastic perturbed parameters)
           if (use_random_parameters) then
-            call random_seed(put = ranseed(1:random_seed_size))
+            call portable_random_seed(put = ranseed(1:random_seed_size))
             call stph_rp_init_alg( modeldb )
           end if
         end if
@@ -1182,7 +1183,7 @@ subroutine create_model_data( modeldb,           &
         end if
 
         ! Set random seed for stochastic physics
-        call random_seed(put = ranseed(1:random_seed_size))
+        call portable_random_seed(put = ranseed(1:random_seed_size))
 
         write( log_scratch_space, &
                '(": Random seed generation: Size of random seed: ", I6)' ) &
@@ -1268,9 +1269,9 @@ subroutine create_model_data( modeldb,           &
 
       if ( stochastic_physics == stochastic_physics_um ) then
         ! Store current random seed in IO value data type for checkpointing
-        call random_seed(size = random_seed_size)
+        call portable_random_seed(size = random_seed_size)
         allocate(ranseed(random_seed_size))
-        call random_seed(get = ranseed(1:random_seed_size))
+        call portable_random_seed(get = ranseed(1:random_seed_size))
 
         random_seed_io_value => get_integer_io_value(modeldb%values, 'random_seed_io_value')
         random_seed_io_value%data = ranseed

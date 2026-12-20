@@ -10,6 +10,7 @@
 module gungho_driver_mod
 
   use base_mesh_config_mod,        only : prime_mesh_name
+  use portable_random_mod, only: portable_random_seed
   use constants_mod,               only : r_def, l_def, str_def, i_def
   use derived_config_mod,          only : l_esm_couple
   use extrusion_mod,               only : TWOD
@@ -220,7 +221,7 @@ contains
     call modeldb%values%add_key_value( 'total_energy_previous', 0.0_r_def )
     if ( stochastic_physics == stochastic_physics_um ) then
       ! Random seed for stochastic physics
-      call random_seed(size = random_seed_size)
+      call portable_random_seed(size = random_seed_size)
       allocate(integer_array(random_seed_size))
       integer_array = 0
       call random_seed_io_value%init("random_seed", integer_array)
